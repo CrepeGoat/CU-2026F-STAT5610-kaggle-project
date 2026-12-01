@@ -268,7 +268,7 @@ def _(df_test, df_train, np):
 @app.cell
 def _(LogisticGAM, df_train, make_formula):
     model = LogisticGAM(
-        make_formula((('x1', 'x2', 'x3', 'x6', 'x7'), ('x1a', 'x5', 'x6', 'x7')))
+        make_formula((("x1", "x2", "x3", "x6", "x7"), ("x1a", "x5", "x6", "x7")))
     )
 
     gam = model.fit(df_train.drop("Y", axis=1), df_train.Y)
@@ -335,7 +335,7 @@ def _(mo, np, pos_prediction_count, prediction_probs, th, threshold):
                 report_count=(3 * len(prediction_probs)) // 10,
             ),
             calculated=2 * threshold,
-            reported=None,
+            reported=0.59750,
         )
     )
     return
