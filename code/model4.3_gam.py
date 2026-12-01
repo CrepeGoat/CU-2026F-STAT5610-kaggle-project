@@ -155,7 +155,7 @@ def _(df_test, df_train, np):
             try:
                 i_next_lot_val = next(lots_iters[i_next])
             except StopIteration:
-                return        
+                return
 
             lots_vals = tuple(
                 lot if i != i_next else i_next_lot_val
@@ -348,8 +348,11 @@ def _(mo):
 
     - ✅ the modeled average response rate (mostly) matches the training average
     - the optimal F-score is:
-        - larger than the GAM model that doesn't use tensors on $x_7$
+        - larger than other GAM models
         - somewhat low, compared to e.g. random forests
+    - the reported F-score is:
+        - again pretty high, but not competitive with random forests
+        - ❌ not within the simulated F-score CI from the probabilities
     """)
     return
 
