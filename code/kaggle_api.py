@@ -15,10 +15,11 @@ def fetch_dataset():
     test_path = CWD / "data" / "test.csv"
     dtypes = defaultdict(
         lambda: np.float64,
-        x4="category",
-        x5="category",
-        x10="category",
-        Y="category",
+        ID=np.int64,
+        x4=np.int8,
+        x5=np.int8,
+        x10=np.int8,
+        Y=np.int8,
     )
 
     try:
@@ -46,6 +47,13 @@ def fetch_dataset():
 
     df_train = pd.read_csv(train_path, index_col="ID", dtype=dtypes)
     df_test = pd.read_csv(test_path, index_col="ID", dtype=dtypes)
+
+    # convert categorical predictors to "category" dtype
+    df_train["Y"] = df_train["Y"].astype("category")
+    for df in (df_train, df_test):
+        for col in "x4 x5 x10".split():
+            df[col] = df[col].astype("category")
+
     print("✅ data loaded!")
 
     return (df_train, df_test)
