@@ -8,6 +8,7 @@ COLORS = dict(
     simulated="lightgray",
     empirical="darkorange",
     optimal="darkviolet",
+    cross_validated="blue",
     true_good="green",
     true_bad="red",
 )
@@ -191,22 +192,36 @@ def pos_in_sorted(a, x):
     return np.count_nonzero(x > a)
 
 
-def plot_f_scores(empiricals, calculated, reported, rng=np.random.default_rng(1)):
+def plot_f_scores(*, cross_validated=None, empiricals, calculated, reported):
+    if cross_validated is None:
+        sim_right = 0.5
+    else:
+        sim_right = 0
+    sim_left = -0.5
+    sim_mid = (sim_right + sim_left) / 2
+
     ax = sns.violinplot(
         y=empiricals,
         inner=None,
         linewidth=0,
         color=COLORS["simulated"],
-        # fill=False,
         label=f"simulated (n = {len(empiricals)})",
     )
     ax.hlines(
         np.quantile(empiricals, [0.025, 0.5, 0.975]),
-        xmin=-0.5,
-        xmax=0.5,
+        xmin=sim_left,
+        xmax=sim_right,
         colors="white",
         linestyles="-",
         linewidth=0.75,
+    )
+    ax.add_artist(  # artist doesn't change the plot bounds
+        Rectangle(
+            xy=(0.5, 0),
+            width=sim_right - 0.5,
+            height=1,
+            facecolor="white",
+        )
     )
 
     def quantile_text(i, n):
@@ -219,8 +234,8 @@ def plot_f_scores(empiricals, calculated, reported, rng=np.random.default_rng(1)
 
     ax.hlines(
         calculated,
-        xmin=-0.5,
-        xmax=0,
+        xmin=sim_left,
+        xmax=sim_right,
         colors=COLORS["optimal"],
         linestyles="--",
         linewidth=1,
@@ -229,7 +244,7 @@ def plot_f_scores(empiricals, calculated, reported, rng=np.random.default_rng(1)
     i_calc = pos_in_sorted(empiricals, calculated)
     ax.text(
         s=f"{calculated:.3f} ({quantile_text(i_calc, len(empiricals))})",
-        x=0,
+        x=sim_mid,
         horizontalalignment="right",
         y=calculated,
         verticalalignment="bottom",
@@ -238,8 +253,8 @@ def plot_f_scores(empiricals, calculated, reported, rng=np.random.default_rng(1)
     if reported is not None:
         ax.hlines(
             reported,
-            xmin=0,
-            xmax=0.5,
+            xmin=sim_left,
+            xmax=sim_right,
             colors=COLORS["true_good"],
             linestyles="-",
             linewidth=1,
@@ -248,11 +263,40 @@ def plot_f_scores(empiricals, calculated, reported, rng=np.random.default_rng(1)
         i_rept = pos_in_sorted(empiricals, reported)
         ax.text(
             s=f"{reported:.3f} ({quantile_text(i_rept, len(empiricals))})",
-            x=0,
+            x=sim_mid,
             horizontalalignment="left",
             y=reported,
             verticalalignment="bottom",
             color=COLORS["true_good"],
+        )
+
+    if cross_validated is not None:
+        cv_mean = np.mean(cross_validated)
+        ax.hlines(
+            cross_validated,
+            xmin=sim_right,
+            xmax=0.5,
+            colors=COLORS["cross_validated"],
+            linestyles="--",
+            alpha=0.5,
+            linewidth=0.75,
+        )
+        ax.hlines(
+            cv_mean,
+            xmin=sim_right,
+            xmax=0.5,
+            colors=COLORS["cross_validated"],
+            linestyles="-",
+            linewidth=1,
+            label="cross-validation",
+        )
+        ax.text(
+            s=f"{cv_mean:.3f}",
+            x=0.25,
+            horizontalalignment="center",
+            y=cv_mean,
+            verticalalignment="bottom",
+            color=COLORS["cross_validated"],
         )
 
     ax.set_title("Comparison of F-scores", loc="left")
