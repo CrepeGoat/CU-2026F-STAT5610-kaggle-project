@@ -170,6 +170,7 @@ def make_idx_folds(rng, n, fold_count):
         result_i[indices[:n_fold]] = True
         result.append(result_i)
         indices = indices[n_fold:]
+    assert sum(np.count_nonzero(idx) for idx in result) == n
     return tuple(result)
 
 
@@ -184,7 +185,7 @@ def make_f_score_cvs(df, make_model_probs, make_model):
     result = []
     for df_cv_train, df_cv_test in make_cvs(np.random.default_rng(1), df):
         probs = make_model_probs(make_model(df_cv_train), df_cv_test.drop("Y", axis=1))
-        pp_count, threshold = estimate_optimal_threshold(probs)
+        pp_count, _ = estimate_optimal_threshold(probs)
 
         preds = make_predictions(probs, pp_count)
         response = df_cv_test.Y
