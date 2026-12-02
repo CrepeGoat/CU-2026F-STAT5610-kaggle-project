@@ -160,6 +160,42 @@ def calc_f_score(n, tp_count, tn_count):
     return (2 * tp_count) / (tp_count + n - tn_count)
 
 
+def make_idx_folds(rng, n, fold_count):
+    result = []
+    indices = np.arange(n)
+    rng.shuffle(indices)
+    for f in range(fold_count):
+        n_fold = len(indices) // (fold_count - f)
+        result_i = np.zeros(n, dtype=np.bool)
+        result_i[indices[:n_fold]] = True
+        result.append(result_i)
+        indices = indices[n_fold:]
+    return tuple(result)
+
+
+def make_cvs(rng, df):
+    return tuple(
+        (df.iloc[np.logical_not(idx)], df.iloc[idx])
+        for idx in make_idx_folds(rng, len(df.index), fold_count=10)
+    )
+
+
+def make_f_score_cvs(df, make_model_probs, make_model):
+    result = []
+    for df_cv_train, df_cv_test in make_cvs(np.random.default_rng(1), df):
+        probs = make_model_probs(make_model(df_cv_train), df_cv_test.drop("Y", axis=1))
+        pp_count, threshold = estimate_optimal_threshold(probs)
+
+        preds = make_predictions(probs, pp_count)
+        response = df_cv_test.Y
+
+        tp = np.count_nonzero(np.logical_and(preds == 1, response == 1))
+        tn = np.count_nonzero(np.logical_and(preds == 0, response == 0))
+        result.append(calc_f_score(n=len(response.index), tp_count=tp, tn_count=tn))
+
+    return np.array(result)
+
+
 def sample_probable_f_scores(rng, n, probs, pp_count, report_count):
     # check that input is a pd.Series object
     _ = probs.index
