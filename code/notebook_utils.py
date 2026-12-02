@@ -176,7 +176,7 @@ def make_idx_folds(rng, n, fold_count):
 def make_cvs(rng, df):
     return tuple(
         (df.iloc[np.logical_not(idx)], df.iloc[idx])
-        for idx in make_idx_folds(rng, len(df.index), fold_count=10)
+        for idx in make_idx_folds(rng, len(df.index), fold_count=5)
     )
 
 
