@@ -41,6 +41,14 @@ def estimate_optimal_threshold(probs):
     return result
 
 
+def make_predictions(probs, pp_count):
+    result = probs.sort_values(ascending=False)
+    result.iloc[0:pp_count] = 1
+    result.iloc[pp_count:] = 0
+    result = result.astype(np.int8).sort_index()
+    return result
+
+
 def test_estimate_optimal_threshold():
     probs = pd.Series([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
 
@@ -288,7 +296,7 @@ def plot_f_scores(*, cross_validated=None, empiricals, calculated, reported):
             colors=COLORS["cross_validated"],
             linestyles="-",
             linewidth=1,
-            label="cross-validation",
+            label=f"CV (n-folds = {len(cross_validated)})",
         )
         ax.text(
             s=f"{cv_mean:.3f}",
