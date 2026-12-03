@@ -84,8 +84,8 @@ $$
 F_{1}
 	&= \frac{2 \text{TP}}{2 \text{TP} + \text{FP} + \text{FN}} \\
 	&= \frac{2 \text{TP}}{\text{TP} + (\text{TP} + \text{FP} + \text{FN})} \\
-	&= \frac{2 \text{TP}}{\text{TP} + (n - \text{TN})} \\
-	&= \frac{2}{1 + (n - \text{TN}) / \text{TP}}
+	&= 2 \cdot \frac{\text{TP}}{\text{TP} + (n - \text{TN})} \\
+	&= 2 \cdot \frac{1}{1 + (n - \text{TN}) / \text{TP}}
 		& \text{assumes $\text{TP} > 0$}
 		\\
 \end{align}
@@ -547,6 +547,22 @@ $$
 		p_{i} > p_{j} \\
 	\end{array}\right.
 $$
+
+# aside - why is a universal threshold not optimal?
+
+TODO
+
+outline:
+- consider a simple logistic regression model
+	- we have a set of test data
+	- this generates a line with a positive slope
+	- we also derive from this data a threshold
+- we then have a set of test data
+	- the test data are much smaller / closer to -infty than the training data
+	- -> the predictions have much lower probability
+- -> the prior threshold would dictate negative predictions for all test data
+- -> all negative predictions will always result in the minimum F-score of zero
+- => this canNOT be optimal
 
 # change in F-score from change in one prediction
 
